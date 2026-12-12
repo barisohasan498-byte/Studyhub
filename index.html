@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyHub - Learn, Practice, Succeed</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236659dd%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2260%22 fill=%22white%22 font-family=%22Arial%22>S</text></svg>" />
-    <link rel="preconnect" href="https://googleapis.com" />
-    <link rel="preconnect" href="https://gstatic.com" crossorigin />
-    <link href="https://googleapis.com" rel="stylesheet" />
     <style>
       :root {
         --navy: #1d2854;
@@ -236,7 +233,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
             <span>My Progress</span>
           </button>
-          <button class="nav-item">
+          <button class="nav-item" data-view="settings">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.6V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.6 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 6.4 14H6.2v-2.6h.2A1.7 1.7 0 0 0 8 10.4a1.7 1.7 0 0 0-.3-1.9L7.6 8l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 12.4 5v-.2H15V5a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
             <span>Settings</span>
           </button>
@@ -324,8 +321,9 @@
       }
 
       function renderHome() {
+        const today = new Intl.DateTimeFormat("en-US", { weekday:"long", month:"long", day:"numeric" }).format(new Date());
         app.innerHTML = `
-          ${pageHeading("Good morning, Alex!", "Sunday, December 13")}
+          ${pageHeading("Good morning, Alex!", today)}
           <section class="hero">
             <div class="hero-copy">
               <h2>Ready to master something new today?</h2>
@@ -517,6 +515,14 @@
           <section class="section"><div class="section-header"><h2>Weekly Activity</h2></div><div class="cards-grid">${["Monday","Tuesday","Wednesday","Thursday","Friday"].map((d,i)=>`<article class="study-card"><div class="study-card-body"><h3>${d}</h3><p>${[2,4,3,5,3][i]} study sessions</p><div class="progress-track"><div class="progress-fill" style="width:${[40,80,60,100,60][i]}%;background:${i===3?"#e9a23b":"#6659dd"}"></div></div></div></article>`).join("")}</div></section>`;
       }
 
+      function renderSettings() {
+        app.innerHTML = `${pageHeading("Settings", "Personalize your StudyHub experience")}
+          <div class="quiz-grid">
+            <article class="exam-card"><h3>Learning preferences</h3><p>Grade level</p><button class="outline-button">Grade 11</button></article>
+            <article class="exam-card"><h3>Notifications</h3><p>Study reminders are currently on.</p><button class="outline-button">Manage reminders</button></article>
+          </div>`;
+      }
+
       function setView(view) {
         clearInterval(examTimer);
         document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.view === view));
@@ -525,6 +531,7 @@
         if (view === "quizzes") renderQuizzes();
         if (view === "exams") renderExams();
         if (view === "progress") renderProgress();
+        if (view === "settings") renderSettings();
         sidebar.classList.remove("open"); overlay.classList.remove("show");
       }
 
