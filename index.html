@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyHub - Learn, Practice, Succeed</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236659dd%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2260%22 fill=%22white%22 font-family=%22Arial%22>S</text></svg>" />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link href="https://googleapis.com" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #1d2854;
+        --ink: #20283e;
+        --muted: #7b8498;
+        --line: #edf0f5;
+        --purple: #6659dd;
+        --purple-soft: #f0effc;
+        --blue: #3f82dd;
+        --green: #45a881;
+        --orange: #e9a23b;
+        --red: #dd6565;
+        --surface: #ffffff;
+        --background: #f7f8fc;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: "DM Sans", sans-serif; color: var(--ink); background: var(--background); }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .app-shell { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); }
+
+      .sidebar { position: fixed; z-index: 30; inset: 0 auto 0 0; width: 244px; display: flex; flex-direction: column; padding: 28px 18px 18px; background: var(--surface); border-right: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 10px; color: var(--navy); text-decoration: none; font-family: "Manrope", sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+      .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: white; background: linear-gradient(135deg, #7469df, #574dc1); box-shadow: 0 8px 18px rgba(102,89,221,.23); font-size: 18px; }
+      .nav-list { display: flex; flex-direction: column; gap: 5px; margin-top: 36px; }
+      .nav-item { width: 100%; height: 46px; display: flex; align-items: center; gap: 13px; border: 0; border-radius: 9px; padding: 0 14px; background: transparent; color: #6f7789; text-align: left; font-weight: 600; }
+      .nav-item svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .nav-item:hover { background: #f7f7fb; color: var(--ink); }
+      .nav-item.active { background: var(--purple-soft); color: var(--purple); }
+      .sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+      .profile { min-height: 68px; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 7px 0; border-top: 1px solid var(--line); }
+      .avatar { width: 38px; height: 38px; display: grid; flex: none; place-items: center; border-radius: 50%; background: #ded9f7; color: #594da9; font-size: 12px; font-weight: 800; }
+      .profile-copy { display: flex; flex-direction: column; min-width: 0; }
+      .profile-copy strong { font-size: 13px; }
+      .profile-copy span { margin-top: 2px; color: var(--muted); font-size: 12px; }
+      .more-button { margin-left: auto; border: 0; background: transparent; color: #9ba1ae; letter-spacing: 1px; }
+
+      .main-content { grid-column: 2; min-width: 0; }
+      .topbar { height: 76px; display: flex; align-items: center; gap: 18px; padding: 0 38px; background: var(--surface); border-bottom: 1px solid var(--line); }
+      .menu-button { display: none; width: 40px; height: 40px; border: 0; background: transparent; }
+      .menu-button svg { width: 22px; fill: none; stroke: var(--ink); stroke-width: 2; }
+      .topbar-search { width: min(440px, 50vw); height: 42px; display: flex; align-items: center; gap: 10px; margin-left: auto; padding: 0 13px; border: 1px solid #edf0f5; border-radius: 9px; background: #fafbfc; }
+      .topbar-search svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #9ba2b2; stroke-width: 1.8; }
+      .topbar-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
+      .topbar-search input::placeholder { color: #a4aab6; }
+      .notification-button { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; }
+      .notification-button svg { width: 19px; height: 19px; fill: none; stroke: #747d90; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .notification-dot { position: absolute; right: 9px; top: 8px; width: 7px; height: 7px; border: 2px solid white; border-radius: 50%; background: #e36a6a; }
+      .content { max-width: 1240px; margin: 0 auto; padding: 34px 38px 48px; }
+
+      .page-heading { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 26px; }
+      .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 13px; }
+      .page-heading h1 { margin: 0; color: var(--navy); font-family: "Manrope", sans-serif; font-size: 27px; letter-spacing: -0.8px; }
+      .grade-picker { height: 40px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; background: white; color: #596176; font-size: 13px; font-weight: 600; }
+      .grade-picker svg { width: 14px; fill: none; stroke: #8d94a3; stroke-width: 2; }
+
+      .hero { min-height: 185px; display: flex; align-items: center; overflow: hidden; border-radius: 14px; padding: 30px 38px; background: linear-gradient(115deg, #ebeafa 0%, #f2f1fb 58%, #e9eaf8 100%); }
+      .hero-copy { width: 58%; }
+      .hero h2 { max-width: 440px; margin: 0 0 10px; color: var(--navy); font-family: "Manrope", sans-serif; font-size: 25px; line-height: 1.25; letter-spacing: -0.7px; }
+      .hero p { margin: 0 0 19px; color: #737b91; font-size: 14px; }
+      .primary-button { height: 42px; border: 0; border-radius: 8px; padding: 0 18px; background: var(--purple); color: white; font-size: 13px; font-weight: 700; box-shadow: 0 8px 18px rgba(102,89,221,.18); }
+      .primary-button:hover { background: #594cca; }
+      .hero-art { position: relative; width: 42%; height: 150px; }
+      .hero-orbit { position: absolute; right: 12px; top: 5px; width: 180px; height: 130px; border: 1px solid rgba(101,89,221,.12); border-radius: 50%; transform: rotate(-12deg); }
+      .book { position: absolute; right: 72px; top: 31px; width: 100px; height: 69px; transform: rotate(-7deg); }
+      .book-left, .book-right { position: absolute; bottom: 0; width: 49px; height: 62px; background: white; border: 2px solid #8580d2; }
+      .book-left { left: 0; border-radius: 8px 3px 3px 8px; box-shadow: -5px 7px 12px rgba(76,69,145,.12); }
+      .book-right { right: 0; border-radius: 3px 8px 8px 3px; box-shadow: 5px 7px 12px rgba(76,69,145,.12); }
+      .book-left:after, .book-right:after { content:""; position:absolute; left:10px; right:10px; top:16px; height:2px; background:#c8c5eb; box-shadow:0 8px #c8c5eb,0 16px #c8c5eb; }
+      .pencil { position: absolute; right: 45px; top: 14px; width: 8px; height: 90px; border-radius: 5px; background: #efb754; transform: rotate(47deg); box-shadow: 0 3px 7px rgba(151,111,46,.14); }
+      .pencil:before { content:""; position:absolute; left:0; top:-10px; border-left:4px solid transparent; border-right:4px solid transparent; border-bottom:12px solid #6c668e; }
+
+      .section { margin-top: 30px; }
+      .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+      .section-header h2 { margin: 0; color: var(--navy); font-family: "Manrope", sans-serif; font-size: 17px; }
+      .text-button { border: 0; background: transparent; color: var(--purple); font-size: 13px; font-weight: 700; }
+      .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+      .stat-card { min-height: 94px; display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: white; }
+      .stat-icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 10px; font-size: 18px; }
+      .stat-icon.purple { background: #efeffa; color: var(--purple); }
+      .stat-icon.green { background: #edf7f2; color: var(--green); }
+      .stat-icon.orange { background: #fbf4e9; color: var(--orange); }
+      .stat-copy strong { display: block; color: var(--navy); font-family: "Manrope", sans-serif; font-size: 21px; }
+      .stat-copy span { color: var(--muted); font-size: 12px; }
+      .cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+      .study-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; }
+      .study-card-accent { height: 7px; }
+      .study-card-body { padding: 17px; }
+      .study-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+      .subject-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; font-size: 18px; }
+      .subject-icon.blue { background: #edf3fd; }
+      .subject-icon.pink { background: #fbeef1; }
+      .subject-icon.green { background: #edf7f2; }
+      .duration { color: #999fad; font-size: 11px; }
+      .study-card h3 { margin: 12px 0 5px; color: var(--navy); font-size: 14px; }
+      .study-card p { height: 36px; margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .progress-track { height: 5px; overflow: hidden; border-radius: 99px; background: #eef0f4; }
+      .progress-fill { height: 100%; border-radius: inherit; }
+      .progress-meta { display: flex; justify-content: space-between; margin-top: 7px; color: #9aa0ad; font-size: 10px; }
+
+      .filters { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+      .filter-button { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 13px; background: white; color: #71798a; font-size: 12px; font-weight: 700; }
+      .filter-button.active { border-color: #dcd9f5; background: var(--purple-soft); color: var(--purple); }
+      .notes-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+      .note-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: white; transition: transform .15s, box-shadow .15s; }
+      .note-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(41,49,78,.07); }
+      .note-card .subject-icon { margin-bottom: 14px; }
+      .tag { display: inline-flex; height: 24px; align-items: center; border-radius: 5px; padding: 0 8px; background: #f4f5f8; color: #858b99; font-size: 10px; font-weight: 700; }
+      .note-card h3 { margin: 10px 0 6px; color: var(--navy); font-size: 15px; }
+      .note-card p { min-height: 54px; margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); color: #9aa0ad; font-size: 11px; }
+      .card-action { border: 0; background: transparent; color: var(--purple); font-size: 12px; font-weight: 700; }
+
+      .quiz-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+      .quiz-card { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; min-height: 112px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: white; }
+      .quiz-symbol { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; font-size: 22px; }
+      .quiz-card h3 { margin: 0 0 6px; color: var(--navy); font-size: 14px; }
+      .quiz-card p { margin: 0; color: var(--muted); font-size: 12px; }
+      .outline-button { height: 36px; border: 1px solid #dddaf4; border-radius: 7px; padding: 0 12px; background: white; color: var(--purple); font-size: 12px; font-weight: 700; }
+
+      .quiz-player { max-width: 760px; margin: 0 auto; }
+      .back-button { border: 0; margin-bottom: 18px; padding: 0; background: transparent; color: var(--muted); font-size: 13px; }
+      .question-card { border: 1px solid var(--line); border-radius: 14px; padding: 28px; background: white; }
+      .question-progress { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; color:var(--muted); font-size:12px; }
+      .question-card h2 { margin: 0 0 22px; color: var(--navy); font-size: 18px; line-height:1.5; }
+      .answer-list { display:grid; gap:10px; }
+      .answer-button { width:100%; min-height:50px; display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:9px; padding:10px 14px; background:white; color:#596176; text-align:left; font-size:13px; }
+      .answer-letter { width:28px;height:28px;display:grid;flex:none;place-items:center;border-radius:6px;background:#f4f5f8;color:#8b91a0;font-size:11px;font-weight:800; }
+      .answer-button.correct { border-color:#abd5c4; background:#f1faf6; color:#2e8063; }
+      .answer-button.wrong { border-color:#e8b7b7; background:#fff5f5; color:#b44f4f; }
+      .feedback { display:none; margin-top:16px; border-radius:8px; padding:12px 14px; background:#f6f7fa; color:#626a7b; font-size:12px; line-height:1.5; }
+      .feedback.show { display:block; }
+      .feedback strong { color: var(--navy); }
+
+      .exam-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:16px; }
+      .exam-card { border:1px solid var(--line); border-radius:12px;padding:20px;background:white; }
+      .exam-card-top { display:flex; justify-content:space-between; align-items:flex-start; }
+      .exam-card h3 { margin:12px 0 6px;color:var(--navy);font-size:15px; }
+      .exam-card p { margin:0 0 16px;color:var(--muted);font-size:12px; }
+      .exam-meta { display:flex; gap:14px;margin-bottom:16px;color:#8d94a3;font-size:11px; }
+      .exam-timer { min-height:70px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:white;margin-bottom:16px; }
+      .timer-box { min-width:78px;height:46px;display:grid;place-items:center;border-radius:8px;background:#f0effc;color:var(--purple);font-family:"Manrope",sans-serif;font-size:18px;font-weight:800; }
+      .exam-player { display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px; }
+      .exam-nav { border:1px solid var(--line);border-radius:12px;padding:16px;background:white; }
+      .question-dots { display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 20px; }
+      .question-dot { width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:white;color:#7f8797;font-size:11px; }
+      .question-dot.current { border-color:var(--purple);background:var(--purple-soft);color:var(--purple); }
+      .question-dot.answered { background:#edf7f2;border-color:#b7dbc9;color:#398362; }
+      .result-card { max-width:620px;margin:0 auto;text-align:center;border:1px solid var(--line);border-radius:14px;padding:32px;background:white; }
+      .score-ring { width:130px;height:130px;display:grid;place-items:center;margin:0 auto 18px;border:12px solid #eceafa;border-top-color:var(--purple);border-radius:50%;color:var(--navy);font-family:"Manrope",sans-serif;font-size:28px;font-weight:800; }
+      .review-list { margin-top:24px;text-align:left; }
+      .review-item { border-top:1px solid var(--line);padding:14px 0;font-size:12px;line-height:1.5; }
+      .review-item.correct-answer { color:#398362; }
+      .review-item.wrong-answer { color:#b44f4f; }
+
+      .overlay { display:none; }
+      .empty-state { border:1px dashed #dfe3eb;border-radius:12px;padding:30px;text-align:center;color:var(--muted);background:white; }
+
+      @media (max-width: 980px) {
+        .app-shell { grid-template-columns: 210px minmax(0,1fr); }
+        .sidebar { width:210px; }
+        .cards-grid,.notes-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .hero-copy { width:62%; }
+        .hero-art { width:38%; }
+        .quiz-grid,.exam-grid { grid-template-columns:1fr; }
+      }
+      @media (max-width: 720px) {
+        .app-shell { display:block; }
+        .sidebar { width:252px; transform:translateX(-100%); transition:transform .25s; box-shadow:12px 0 30px rgba(36,43,70,.12); }
+        .sidebar.open { transform:translateX(0); }
+        .overlay.show { display:block;position:fixed;z-index:20;inset:0;background:rgba(24,30,48,.28); }
+        .main-content { width:100%; }
+        .topbar { height:64px;padding:0 16px; }
+        .menu-button { display:grid;place-items:center; }
+        .topbar-search { width:auto;flex:1;margin-left:0; }
+        .notification-button { display:none; }
+        .content { padding:24px 16px 40px; }
+        .page-heading { align-items:center; }
+        .page-heading h1 { font-size:23px; }
+        .grade-picker { width:40px;padding:0;justify-content:center;font-size:0; }
+        .hero { min-height:220px;padding:24px; }
+        .hero-copy { width:68%;position:relative;z-index:2; }
+        .hero h2 { font-size:20px; }
+        .hero-art { position:absolute;right:8px;width:130px;opacity:.62; }
+        .hero { position:relative; }
+        .stats-grid { grid-template-columns:1fr; }
+        .cards-grid,.notes-grid { grid-template-columns:1fr; }
+        .quiz-card { grid-template-columns:58px 1fr; }
+        .quiz-card .outline-button { grid-column:2;justify-self:start;margin-top:10px; }
+        .exam-player { grid-template-columns:1fr; }
+        .exam-nav { order:-1; }
+        .question-dots { grid-template-columns:repeat(10,1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" data-view="home" aria-label="StudyHub home">
+          <span class="brand-mark">S</span>
+          <span>StudyHub</span>
+        </a>
+
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-item active" data-view="home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9M9.5 19v-5h5v5"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="notes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg>
+            <span>Study Notes</span>
+          </button>
+          <button class="nav-item" data-view="quizzes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.5 2c-.8.5-1.3 1-1.3 2M12 16.5h.01"/></svg>
+            <span>Practice Quizzes</span>
+          </button>
+          <button class="nav-item" data-view="exams">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <span>Mock Exams</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button class="nav-item" data-view="progress">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <span>My Progress</span>
+          </button>
+          <button class="nav-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.6V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.6 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 6.4 14H6.2v-2.6h.2A1.7 1.7 0 0 0 8 10.4a1.7 1.7 0 0 0-.3-1.9L7.6 8l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 12.4 5v-.2H15V5a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
+            <span>Settings</span>
+          </button>
+          <div class="profile">
+            <div class="avatar">AM</div>
+            <div class="profile-copy">
+              <strong>Alex Morgan</strong>
+              <span>Grade 11</span>
+            </div>
+            <button class="more-button" aria-label="Profile menu">•••</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="menu-button" id="menuButton" aria-label="Open menu">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="topbar-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+            <input id="globalSearch" type="search" placeholder="Search notes, quizzes, or exams..." />
+          </div>
+          <button class="notification-button" aria-label="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span class="notification-dot"></span>
+          </button>
+        </header>
+        <div class="content" id="app"></div>
+      </main>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <script>
+      const app = document.getElementById("app");
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("overlay");
+      const menuButton = document.getElementById("menuButton");
+      const globalSearch = document.getElementById("globalSearch");
+
+      const notes = [
+        { subject:"Mathematics", grade:"Grade 10", icon:"∑", color:"blue", title:"Quadratic Equations", desc:"Learn factoring, the quadratic formula, and completing the square.", duration:"18 min", progress:72 },
+        { subject:"Science", grade:"Grade 11", icon:"⚗", color:"pink", title:"Chemical Bonding", desc:"Understand ionic, covalent, and metallic bonding with examples.", duration:"24 min", progress:45 },
+        { subject:"English", grade:"Grade 10", icon:"Aa", color:"green", title:"Essay Writing Essentials", desc:"Structure strong introductions, arguments, and conclusions.", duration:"15 min", progress:88 },
+        { subject:"Physics", grade:"Grade 12", icon:"⚡", color:"blue", title:"Newton's Laws of Motion", desc:"Review forces, acceleration, action, and reaction.", duration:"21 min", progress:30 },
+        { subject:"History", grade:"Grade 11", icon:"⌛", color:"pink", title:"World War II", desc:"Explore major events and turning points from 1939 to 1945.", duration:"20 min", progress:60 },
+        { subject:"Biology", grade:"Grade 10", icon:"◎", color:"green", title:"Cell Structure", desc:"Identify organelles and their roles in plant and animal cells.", duration:"16 min", progress:75 }
+      ];
+
+      const quizzes = [
+        { subject:"Mathematics", icon:"∑", color:"#edf3fd", title:"Algebra Fundamentals", questions:10, time:"12 min" },
+        { subject:"Science", icon:"⚗", color:"#fbeef1", title:"Matter and Atoms", questions:8, time:"10 min" },
+        { subject:"English", icon:"Aa", color:"#edf7f2", title:"Grammar and Usage", questions:12, time:"15 min" },
+        { subject:"History", icon:"⌛", color:"#fbf4e9", title:"Ancient Civilizations", questions:10, time:"12 min" }
+      ];
+
+      const quizQuestions = [
+        { q:"If 3x + 5 = 20, what is the value of x?", answers:["3","5","10","15"], correct:1, explanation:"Subtract 5 from both sides: 3x = 15, then divide by 3 to get x = 5." },
+        { q:"Which value is the greatest?", answers:["-2","0","3","1"], correct:2, explanation:"On the number line, 3 is farther to the right than 1, 0, or -2." },
+        { q:"What is 25% of 80?", answers:["10","20","25","40"], correct:1, explanation:"25% means one quarter. One quarter of 80 is 20." },
+        { q:"Which is equivalent to 2³?", answers:["5","6","8","9"], correct:2, explanation:"2³ means 2 × 2 × 2, which equals 8." }
+      ];
+
+      const examQuestions = [
+        { subject:"Mathematics", q:"A triangle has angles of 55° and 65°. What is the measure of the third angle?", answers:["60°","50°","70°","80°"], correct:0, explanation:"The angles of a triangle add to 180°. 180 − 55 − 65 = 60°." },
+        { subject:"Science", q:"Which organelle is known as the powerhouse of the cell?", answers:["Nucleus","Mitochondrion","Ribosome","Vacuole"], correct:1, explanation:"Mitochondria produce most of the cell's usable energy through cellular respiration." },
+        { subject:"English", q:"Choose the sentence with correct subject-verb agreement.", answers:["The list of items are long.","The list of items is long.","The list of items were long.","The list of items be long."], correct:1, explanation:"The singular subject 'list' takes the singular verb 'is,' even though 'items' is plural." },
+        { subject:"Mathematics", q:"What is the slope of the line y = 3x - 7?", answers:["-7","3","7","-3"], correct:1, explanation:"In y = mx + b, m is the slope. Here m = 3." },
+        { subject:"Science", q:"What is the chemical symbol for sodium?", answers:["S","So","Na","Sd"], correct:2, explanation:"Sodium is represented by the symbol Na, derived from the Latin word natrium." },
+        { subject:"English", q:"Which word is a synonym for 'rapid'?", answers:["Slow","Quick","Heavy","Quiet"], correct:1, explanation:"Rapid and quick both describe something happening with great speed." }
+      ];
+
+      let quizIndex = 0;
+      let quizScore = 0;
+      let quizAnswers = [];
+      let quizMode = false;
+      let examActive = false;
+      let examIndex = 0;
+      let examAnswers = [];
+      let examRemaining = 20 * 60;
+      let examTimer = null;
+
+      function pageHeading(title, subtitle) {
+        return `<div class="page-heading"><div><p class="eyebrow">${subtitle}</p><h1>${title}</h1></div><button class="grade-picker">Grade 11 <svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button></div>`;
+      }
+
+      function renderHome() {
+        app.innerHTML = `
+          ${pageHeading("Good morning, Alex!", "Sunday, December 13")}
+          <section class="hero">
+            <div class="hero-copy">
+              <h2>Ready to master something new today?</h2>
+              <p>Continue your learning journey and stay ahead.</p>
+              <button class="primary-button" data-go="notes">Explore Study Notes</button>
+            </div>
+            <div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="book"><div class="book-left"></div><div class="book-right"></div></div><div class="pencil"></div></div>
+          </section>
+          <section class="section">
+            <div class="section-header"><h2>Today's Overview</h2></div>
+            <div class="stats-grid">
+              <article class="stat-card"><div class="stat-icon purple">▦</div><div class="stat-copy"><strong>12</strong><span>Notes Studied</span></div></article>
+              <article class="stat-card"><div class="stat-icon green">✓</div><div class="stat-copy"><strong>86%</strong><span>Quiz Accuracy</span></div></article>
+              <article class="stat-card"><div class="stat-icon orange">♢</div><div class="stat-copy"><strong>5</strong><span>Day Study Streak</span></div></article>
+            </div>
+          </section>
+          <section class="section">
+            <div class="section-header"><h2>Continue Learning</h2><button class="text-button" data-go="notes">View all</button></div>
+            <div class="cards-grid">${notes.slice(0,3).map(cardTemplate).join("")}</div>
+          </section>`;
+      }
+
+      function cardTemplate(note) {
+        const accent = note.color === "blue" ? "#6592dc" : note.color === "pink" ? "#db7b91" : "#55aa85";
+        return `<article class="study-card" data-note="${note.title}">
+          <div class="study-card-accent" style="background:${accent}"></div>
+          <div class="study-card-body">
+            <div class="study-card-top"><div class="subject-icon ${note.color}">${note.icon}</div><span class="duration">${note.duration}</span></div>
+            <h3>${note.title}</h3><p>${note.desc}</p>
+            <div class="progress-track"><div class="progress-fill" style="width:${note.progress}%;background:${accent}"></div></div>
+            <div class="progress-meta"><span>${note.progress}% complete</span><span>${note.grade}</span></div>
+          </div>
+        </article>`;
+      }
+
+      function renderNotes(filter = "All") {
+        const filtered = filter === "All" ? notes : notes.filter(n => n.subject === filter);
+        app.innerHTML = `
+          ${pageHeading("Study Notes", "Browse and revise at your pace")}
+          <div class="filters">
+            ${["All","Mathematics","Science","English","History","Physics","Biology"].map(x => `<button class="filter-button ${x===filter?"active":""}" data-filter="${x}">${x}</button>`).join("")}
+          </div>
+          <div class="notes-grid">${filtered.length ? filtered.map(n => `
+            <article class="note-card">
+              <div class="subject-icon ${n.color}">${n.icon}</div>
+              <span class="tag">${n.grade}</span><h3>${n.title}</h3><p>${n.desc}</p>
+              <div class="card-footer"><span>${n.duration}</span><button class="card-action" data-open-note="${n.title}">Open notes →</button></div>
+            </article>`).join("") : `<div class="empty-state">No notes found in this subject.</div>`}
+          </div>`;
+      }
+
+      function renderQuizzes() {
+        app.innerHTML = `
+          ${pageHeading("Practice Quizzes", "Test your knowledge and improve")}
+          <div class="quiz-grid">${quizzes.map((q,i) => `
+            <article class="quiz-card">
+              <div class="quiz-symbol" style="background:${q.color}">${q.icon}</div>
+              <div><h3>${q.title}</h3><p>${q.questions} questions · ${q.time}</p></div>
+              <button class="outline-button" data-start-quiz="${i}">Start Quiz</button>
+            </article>`).join("")}
+          </div>`;
+      }
+
+      function startQuiz() {
+        quizIndex = 0; quizScore = 0; quizAnswers = []; quizMode = true;
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const question = quizQuestions[quizIndex];
+        app.innerHTML = `<div class="quiz-player">
+          <button class="back-button" id="quitQuiz">← Back to quizzes</button>
+          <div class="question-card">
+            <div class="question-progress"><span>Algebra Fundamentals</span><strong>Question ${quizIndex+1} of ${quizQuestions.length}</strong></div>
+            <h2>${question.q}</h2>
+            <div class="answer-list">${question.answers.map((a,i) => `<button class="answer-button" data-answer="${i}"><span class="answer-letter">${String.fromCharCode(65+i)}</span><span>${a}</span></button>`).join("")}</div>
+            <div class="feedback" id="feedback"></div>
+          </div>
+        </div>`;
+      }
+
+      function answerQuiz(index) {
+        if (quizAnswers[quizIndex] !== undefined) return;
+        quizAnswers[quizIndex] = index;
+        const question = quizQuestions[quizIndex];
+        const buttons = document.querySelectorAll(".answer-button");
+        buttons.forEach((button,i) => {
+          button.disabled = true;
+          if (i === question.correct) button.classList.add("correct");
+          if (i === index && i !== question.correct) button.classList.add("wrong");
+        });
+        if (index === question.correct) quizScore++;
+        const feedback = document.getElementById("feedback");
+        feedback.innerHTML = `<strong>${index === question.correct ? "Correct!" : "Not quite."}</strong> ${question.explanation}`;
+        feedback.classList.add("show");
+        setTimeout(() => {
+          quizIndex++;
+          if (quizIndex < quizQuestions.length) renderQuizQuestion();
+          else renderQuizResult();
+        }, 2400);
+      }
+
+      function renderQuizResult() {
+        quizMode = false;
+        const percent = Math.round((quizScore / quizQuestions.length) * 100);
+        app.innerHTML = `<div class="result-card">
+          <div class="score-ring">${percent}%</div>
+          <h2 style="margin:0 0 8px;color:var(--navy)">Quiz Complete!</h2>
+          <p style="margin:0;color:var(--muted);font-size:13px">You answered ${quizScore} of ${quizQuestions.length} questions correctly.</p>
+          <div style="margin-top:20px"><button class="primary-button" id="retryQuiz">Try Again</button> <button class="outline-button" id="backQuizzes">All Quizzes</button></div>
+        </div>`;
+      }
+
+      function renderExams() {
+        clearInterval(examTimer); examActive = false;
+        app.innerHTML = `
+          ${pageHeading("Mock Entrance Exams", "Prepare under real exam conditions")}
+          <div class="exam-grid">
+            ${[
+              {title:"General Ability Test", subject:"Combined Subjects", questions:40, time:"60 min", icon:"◫"},
+              {title:"Mathematics Entrance", subject:"Mathematics", questions:25, time:"45 min", icon:"∑"},
+              {title:"Science Admission", subject:"Physics & Biology", questions:30, time:"50 min", icon:"⚗"},
+              {title:"English Comprehension", subject:"English", questions:35, time:"45 min", icon:"Aa"}
+            ].map(e => `<article class="exam-card">
+              <div class="exam-card-top"><div class="subject-icon blue">${e.icon}</div><span class="tag">${e.subject}</span></div>
+              <h3>${e.title}</h3><p>Timed full-length practice for your entrance preparation.</p>
+              <div class="exam-meta"><span>${e.questions} questions</span><span>${e.time}</span></div>
+              <button class="outline-button" data-start-exam>Start Exam</button>
+            </article>`).join("")}
+          </div>`;
+      }
+
+      function startExam() {
+        examActive = true; examIndex = 0; examAnswers = []; examRemaining = 20 * 60;
+        renderExamQuestion();
+        examTimer = setInterval(() => {
+          examRemaining--;
+          const timer = document.getElementById("examTimer");
+          if (timer) timer.textContent = formatTime(examRemaining);
+          if (examRemaining <= 0) finishExam();
+        },1000);
+      }
+
+      function formatTime(seconds) {
+        const m = Math.floor(seconds/60).toString().padStart(2,"0");
+        const s = (seconds%60).toString().padStart(2,"0");
+        return `${m}:${s}`;
+      }
+
+      function renderExamQuestion() {
+        const q = examQuestions[examIndex];
+        app.innerHTML = `<div>
+          <button class="back-button" id="quitExam">← Exit exam</button>
+          <div class="exam-timer"><div class="timer-box" id="examTimer">${formatTime(examRemaining)}</div><div><strong style="font-size:13px">Time Remaining</strong><br><span style="font-size:11px;color:var(--muted)">Complete the exam before time expires</span></div></div>
+          <div class="exam-player">
+            <div class="question-card">
+              <div class="question-progress"><span>${q.subject}</span><strong>Question ${examIndex+1} of ${examQuestions.length}</strong></div>
+              <h2>${q.q}</h2>
+              <div class="answer-list">${q.answers.map((a,i) => `<button class="answer-button ${examAnswers[examIndex]===i?"correct":""}" data-exam-answer="${i}"><span class="answer-letter">${String.fromCharCode(65+i)}</span><span>${a}</span></button>`).join("")}</div>
+              <div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="primary-button" id="examNext">${examIndex===examQuestions.length-1?"Submit Exam":"Next Question"}</button></div>
+            </div>
+            <aside class="exam-nav"><strong style="font-size:12px;color:var(--navy)">Questions</strong><div class="question-dots">${examQuestions.map((_,i)=>`<button class="question-dot ${i===examIndex?"current":""} ${examAnswers[i]!==undefined?"answered":""}" data-question="${i}">${i+1}</button>`).join("")}</div></aside>
+          </div>
+        </div>`;
+        const timer = document.getElementById("examTimer");
+        if (timer) timer.textContent = formatTime(examRemaining);
+      }
+
+      function finishExam() {
+        clearInterval(examTimer); examActive = false;
+        let score = 0;
+        examQuestions.forEach((q,i) => { if (examAnswers[i] === q.correct) score++; });
+        const percent = Math.round(score/examQuestions.length*100);
+        app.innerHTML = `<div class="result-card">
+          <div class="score-ring">${percent}%</div><h2 style="margin:0 0 8px;color:var(--navy)">Exam Results</h2>
+          <p style="margin:0;color:var(--muted);font-size:13px">${score} correct out of ${examQuestions.length} questions</p>
+          <div class="review-list">${examQuestions.map((q,i) => `<div class="review-item ${examAnswers[i]===q.correct?"correct-answer":"wrong-answer"}"><strong>Question ${i+1}: ${examAnswers[i]===q.correct?"Correct":"Incorrect"}</strong><br>${q.q}<br><strong>Answer:</strong> ${q.answers[q.correct]}<br>${q.explanation}</div>`).join("")}</div>
+          <button class="primary-button" id="backExams" style="margin-top:20px">Back to Mock Exams</button>
+        </div>`;
+      }
+
+      function renderProgress() {
+        app.innerHTML = `${pageHeading("My Progress", "Track your learning activity")}
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-icon purple">▦</div><div class="stat-copy"><strong>24</strong><span>Notes Reviewed</span></div></article>
+            <article class="stat-card"><div class="stat-icon green">✓</div><div class="stat-copy"><strong>18</strong><span>Quizzes Completed</span></div></article>
+            <article class="stat-card"><div class="stat-icon orange">♢</div><div class="stat-copy"><strong>5</strong><span>Day Study Streak</span></div></article>
+          </div>
+          <section class="section"><div class="section-header"><h2>Weekly Activity</h2></div><div class="cards-grid">${["Monday","Tuesday","Wednesday","Thursday","Friday"].map((d,i)=>`<article class="study-card"><div class="study-card-body"><h3>${d}</h3><p>${[2,4,3,5,3][i]} study sessions</p><div class="progress-track"><div class="progress-fill" style="width:${[40,80,60,100,60][i]}%;background:${i===3?"#e9a23b":"#6659dd"}"></div></div></div></article>`).join("")}</div></section>`;
+      }
+
+      function setView(view) {
+        clearInterval(examTimer);
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.view === view));
+        if (view === "home") renderHome();
+        if (view === "notes") renderNotes();
+        if (view === "quizzes") renderQuizzes();
+        if (view === "exams") renderExams();
+        if (view === "progress") renderProgress();
+        sidebar.classList.remove("open"); overlay.classList.remove("show");
+      }
+
+      document.addEventListener("click", (event) => {
+        const viewButton = event.target.closest("[data-view]");
+        if (viewButton) { event.preventDefault(); setView(viewButton.dataset.view); return; }
+        const go = event.target.closest("[data-go]");
+        if (go) { setView(go.dataset.go); return; }
+        const filter = event.target.closest("[data-filter]");
+        if (filter) { renderNotes(filter.dataset.filter); return; }
+        const startQuizButton = event.target.closest("[data-start-quiz]");
+        if (startQuizButton) { startQuiz(); return; }
+        const answer = event.target.closest("[data-answer]");
+        if (answer) { answerQuiz(Number(answer.dataset.answer)); return; }
+        const startExamButton = event.target.closest("[data-start-exam]");
+        if (startExamButton) { startExam(); return; }
+        const examAnswer = event.target.closest("[data-exam-answer]");
+        if (examAnswer) { examAnswers[examIndex]=Number(examAnswer.dataset.examAnswer); renderExamQuestion(); return; }
+        const questionDot = event.target.closest("[data-question]");
+        if (questionDot) { examIndex=Number(questionDot.dataset.question); renderExamQuestion(); return; }
+        if (event.target.closest("#examNext")) { examIndex === examQuestions.length-1 ? finishExam() : (examIndex++,renderExamQuestion()); return; }
+        if (event.target.closest("#quitExam")) { if(confirm("Leave this exam? Your current answers will be lost.")) renderExams(); return; }
+        if (event.target.closest("#quitQuiz")) { quizMode=false;renderQuizzes(); return; }
+        if (event.target.closest("#retryQuiz")) { startQuiz(); return; }
+        if (event.target.closest("#backQuizzes")) { renderQuizzes(); return; }
+        if (event.target.closest("#backExams")) { renderExams(); return; }
+        const openNote = event.target.closest("[data-open-note]");
+        if (openNote) { alert(`${openNote.dataset.openNote}\n\nStudy note preview is ready. This demo can be extended with full lesson content.`); }
+      });
+
+      menuButton.addEventListener("click", () => { sidebar.classList.add("open"); overlay.classList.add("show"); });
+      overlay.addEventListener("click", () => { sidebar.classList.remove("open"); overlay.classList.remove("show"); });
+
+      globalSearch.addEventListener("input", (event) => {
+        const term = event.target.value.trim().toLowerCase();
+        if (!term) return;
+        const note = notes.find(n => `${n.title} ${n.subject} ${n.desc}`.toLowerCase().includes(term));
+        if (note) {
+          document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+          renderNotes();
+        }
+      });
+
+      setView("home");
+    </script>
+  </body>
+</html>
